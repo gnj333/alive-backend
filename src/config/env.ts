@@ -8,7 +8,7 @@ const DEVELOPMENT_REFRESH_SECRET = 'development-refresh-secret-change-me';
 const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   HOST: z.string().min(1).default('0.0.0.0'),
-  PORT: z.coerce.number().int().min(1).max(65_535).default(3000),
+  PORT: z.coerce.number().int().min(1).max(65_535).default(3200),
   DATABASE_URL: z.url().default('postgres://pulse:pulse@localhost:5432/pulse'),
   CORS_ORIGIN: z.string().min(1).default('*'),
   JWT_ACCESS_SECRET: z.string().min(32).default(DEVELOPMENT_ACCESS_SECRET),

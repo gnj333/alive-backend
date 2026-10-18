@@ -3,6 +3,7 @@ import { randomUUID, timingSafeEqual } from 'node:crypto';
 import argon2 from 'argon2';
 
 import type { Database } from '../../db/client.js';
+import { removeSessionPushTokens } from '../notifications/notification.repository.js';
 import { invalidCredentials, invalidRefreshToken, loginAlreadyExists, unauthorized } from './auth.errors.js';
 import { authenticateAccessToken } from './auth.guard.js';
 import {
@@ -147,6 +148,7 @@ export async function logoutSession(
   }
 
   await revokeSession(db, claims.sessionId);
+  await removeSessionPushTokens(db, claims.sessionId);
 }
 
 export async function getAuthenticatedUser(

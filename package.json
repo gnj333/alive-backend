@@ -27,6 +27,7 @@
     "fastify-type-provider-zod": "^7.0.0",
     "jose": "^6.2.12",
     "postgres": "^3.4.9",
+    "socket.io": "^4.8.4",
     "zod": "^4.6.5"
   },
   "devDependencies": {

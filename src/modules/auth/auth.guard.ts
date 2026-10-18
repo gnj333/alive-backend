@@ -17,10 +17,18 @@ export async function authenticateAccessToken(
   accessToken: string,
   config: AuthTokenConfig,
 ): Promise<string> {
+  return (await authenticateSession(db, accessToken, config)).userId;
+}
+
+export async function authenticateSession(
+  db: Database,
+  accessToken: string,
+  config: AuthTokenConfig,
+): Promise<{ userId: string; sessionId: string }> {
   const claims = await verifyAccessToken(accessToken, config);
   const session = await findActiveSession(db, claims.sessionId, claims.userId);
   if (!session) {
     throw unauthorized();
   }
-  return claims.userId;
+  return { userId: claims.userId, sessionId: claims.sessionId };
 }

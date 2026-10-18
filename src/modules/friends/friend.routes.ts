@@ -4,6 +4,7 @@ import type { ZodTypeProvider } from 'fastify-type-provider-zod';
 import type { Database } from '../../db/client.js';
 import { authenticateAccessToken, bearerToken } from '../auth/auth.guard.js';
 import type { AuthTokenConfig } from '../auth/auth.types.js';
+import { notifyFriendAction, type PushNotifier } from '../notifications/notification.service.js';
 import {
   blockedUserListSchema,
   blockedUserSchema,
@@ -38,6 +39,7 @@ export async function registerFriendRoutes(
   app: FastifyInstance,
   db: Database,
   authConfig: AuthTokenConfig,
+  notify: PushNotifier,
 ): Promise<void> {
   const typedApp = app.withTypeProvider<ZodTypeProvider>();
   const authenticate = (authorization: string | undefined) =>
@@ -73,7 +75,9 @@ export async function registerFriendRoutes(
       },
     },
   }, async (request, reply) => {
-    const result = await createFriendRequest(db, await authenticate(request.headers.authorization), request.body.receiverId);
+    const actorId = await authenticate(request.headers.authorization);
+    const result = await createFriendRequest(db, actorId, request.body.receiverId);
+    await notifyFriendAction(db, notify, request.body.receiverId, actorId, { kind: 'friend-request', requestId: result.id });
     return reply.code(201).send(result);
   });
 
@@ -131,11 +135,12 @@ export async function registerFriendRoutes(
         409: errorResponseSchema.describe('FRIEND_REQUEST_NOT_ALLOWED'),
       },
     },
-  }, async (request) => acceptIncomingFriendRequest(
-    db,
-    await authenticate(request.headers.authorization),
-    request.params.id,
-  ));
+  }, async (request) => {
+    const actorId = await authenticate(request.headers.authorization);
+    const friend = await acceptIncomingFriendRequest(db, actorId, request.params.id);
+    await notifyFriendAction(db, notify, friend.id, actorId, { kind: 'request-accepted' });
+    return friend;
+  });
 
   typedApp.post('/friend-requests/:id/reject', {
     schema: {

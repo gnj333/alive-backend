@@ -11,6 +11,7 @@ export function createDatabase(databaseUrl: string) {
 }
 
 export type Database = ReturnType<typeof createDatabase>['db'];
+export type DatabaseTransaction = Parameters<Parameters<Database['transaction']>[0]>[0];
 export type DatabaseConnection = ReturnType<typeof createDatabase>['connection'];
 
 export async function verifyDatabaseConnection(connection: DatabaseConnection): Promise<void> {
